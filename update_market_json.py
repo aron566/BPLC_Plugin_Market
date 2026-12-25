@@ -99,6 +99,21 @@ PLUGINS_META = {
             "1.4.6": {"min_app_version": "1.4.0"},
         },
     },
+    "signal-coverage": {
+        "display_name": "信号覆盖",
+        "display_name_en": "Signal Coverage",
+        "description": "信号覆盖插件:按每个节点的发现列表(邻居 RSSI / SNR / 接收率 / 邻居表位图)估算邻居距离,还原全网相对布局,给每个节点画一个信号覆盖圈。左侧覆盖画布(网格、缩放平移)+ 右侧选中节点面板(查看节点 / 覆盖半径 / 代理 / 邻居表)。支持多网络与 HPLC / RF 双链路。移植自 hplc-coverage。",
+        "description_en": "Signal coverage plugin: estimates neighbour distance from each node's discover list (neighbour RSSI / SNR / receive rate / neighbour-table bitmap), restores the relative network layout and draws a coverage circle per node. Left coverage canvas (grid, zoom/pan) plus a selected-node panel (node picker, coverage radius, proxy, neighbour table). Supports multiple networks and both HPLC / RF links. Ported from hplc-coverage.",
+        "category": "graphics",
+        "author": "BPLC Team",
+        # 需要 protobuf 字节接口宿主(wire 11):feat/plugin-protobuf-ipc 起的主程序
+        "min_app_version": "2.4.4",
+        "version_platforms": {},
+        "version_dates": {
+            "1.5.0": "2026-12-25",
+        },
+        "version_overrides": {},
+    },
 }
 
 plugins = []
@@ -174,7 +189,7 @@ for plugin_name, meta in PLUGINS_META.items():
 
 market = {
     "version": 1,
-    "updated": "2026-10-02T00:00:00Z",
+    "updated": "2026-12-25T00:00:00Z",
     "plugins": plugins,
 }
 

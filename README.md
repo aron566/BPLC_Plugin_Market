@@ -13,9 +13,10 @@ BPLC_Plugin_Market/
 │   │   ├── parser.js    # 插件代码
 │   │   └── README.md    # 插件说明
 │   └── ...
+├── update_market_json.py  # 由 plugins/ 下的包重新生成 market.json(含 sha256)
+├── aggregate_community.py # 社区插件聚合(见下)
 └── docs/
-    ├── SUBMISSION.md    # 插件提交规范
-    └── API.md           # 插件 API 文档
+    └── SUBMISSION.md    # 插件提交与发布规范(官方/社区两条路径、校验流程)
 ```
 
 ## market.json 格式
@@ -23,27 +24,40 @@ BPLC_Plugin_Market/
 ```json
 {
   "version": 1,
-  "updated": "2026-10-01T00:00:00Z",
+  "updated": "2026-12-25T00:00:00Z",
   "plugins": [
     {
-      "id": "js-echo",
       "name": "js-echo",
       "display_name": "JS 回显解析器",
       "display_name_en": "JS Echo Parser",
       "description": "...",
       "description_en": "...",
-      "version": "1.0.0",
+      "category": "diagnosis",
       "author": "bplc",
-      "protocol_id": "JSECHO_2024",
-      "runtime": "js",
-      "graphics": false,
-      "download_url": "plugins/js-echo/js-echo-1.0.0.zip",
-      "sha256": "...",
-      "min_app_version": "1.3.0"
+      "readme_url": "https://raw.githubusercontent.com/aron566/BPLC_Plugin_Market/main/readme/js-echo.md",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/aron566/BPLC_Plugin_Market/raw/main/plugins/js-echo/js-echo-1.0.0.zip",
+          "sha256": "<包文件字节的 SHA-256,64 位小写十六进制>",
+          "size": 11234,
+          "min_app_version": "1.3.0",
+          "updated_at": "2026-10-02",
+          "platforms": [],
+          "abi": ""
+        }
+      ]
     }
   ]
 }
 ```
+
+每个版本一条 `versions[]` 记录:`url` 为包的 https 下载地址,`sha256` 为包文件
+字节的 SHA-256(客户端下载后强制比对,缺失或对不上拒装),`platforms` 为空表示
+全平台(脚本插件),native 插件写适用平台 ID。官方 `market.json` 不手写:把包放进
+`plugins/<name>/` 后运行 `python3 update_market_json.py` 重新生成(自动算 sha256、
+size,并从包内二进制推断 platforms)。字段与发布流程见
+[docs/SUBMISSION.md](docs/SUBMISSION.md)。
 
 ## 插件分类
 
@@ -70,8 +84,18 @@ BPLC_Plugin_Market/
 
 首次启用：*Settings → Actions → General → Workflow permissions* 选 *Read and write*，然后在 *Actions → community-aggregate* 手动 *Run workflow* 一次。离线自测：`python3 test_aggregate_community.py`。
 
-## 安全
+## 安全与校验
 
-- 所有官方插件经代码审核
-- 插件运行在独立进程，崩溃不影响主程序
-- 插件权限声明在清单中
+本市场没有作者签名/市场签名,完整性靠 SHA-256 校验 + 服务器校验和锚定:
+
+- **包校验**:`market.json` 每个版本带包的 `sha256`,客户端在线安装时下载后
+  强制比对,无 sha256 或对不上直接拒装。离线包(从文件安装)不做校验,请只装
+  可信来源的包。
+- **清单锚定**:客户端先直连校验服务
+  `https://market.aron566.dpdns.org/api/manifest`(永不走镜像)取官方 feed 与
+  社区目录的 SHA-256,再拉文件比对;对不上硬失败,镜像只能传文件、改不了
+  内容。校验服务不可达时回落到未锚定模式并在界面明示。
+- **社区插件未审阅**:社区条目的 sha256 由作者在自己仓库的 `market.json` 里
+  自报,聚合只做格式过滤;`author` 强制显示为仓库 owner。sha256 保证装到的
+  字节与作者公布的一致,不保证插件本身安全。
+- 所有官方插件经代码审核;插件运行在独立进程,崩溃不影响主程序。
